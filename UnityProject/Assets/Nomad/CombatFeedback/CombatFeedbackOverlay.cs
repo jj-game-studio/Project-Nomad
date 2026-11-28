@@ -83,7 +83,7 @@ namespace Nomad.CombatFeedback
             slot.text.gameObject.SetActive(true);
         }
 
-        public void ShowArmor(int stage, float multiplier) => status.text = $"갑옷 파괴 {stage}/2  ·  받는 피해 {multiplier * 100:0}%";
+        public void ShowArmor(int stage, float multiplier) => status.text = $"갑옷 파괴 {stage}/1  ·  받는 피해 {multiplier * 100:0}%";
         public void ShowDurability(float ratio, int stage)
         {
             if (armorFill == null)
@@ -113,7 +113,7 @@ namespace Nomad.CombatFeedback
             armorFill.transform.parent.gameObject.SetActive(true);
             status.text = $"내구도 {ratio * 100:0}% · " + status.text;
             banner.rectTransform.anchoredPosition = new Vector2(0, -152);
-            if (stage >= 2) status.text = "갑옷 완전 파괴 · 받는 피해 155%";
+            if (stage >= 1) status.text = "갑옷 완전 파괴 · 받는 피해 220%";
         }
         public void HideArmor()
         {
@@ -123,7 +123,7 @@ namespace Nomad.CombatFeedback
         }
         public void ArmorBreak(int stage)
         {
-            banner.text = $"갑옷 파괴 {stage}/2!";
+            banner.text = $"갑옷 파괴 {stage}/1!";
             bannerUntil = Time.time + 1.8f;
         }
 
