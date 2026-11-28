@@ -76,7 +76,7 @@ namespace Nomad.Monsters.Demo
             RectTransform photo = Rect("Portrait image",face,new Vector2(118,118),Vector2.zero);
             photo.anchorMin = photo.anchorMax = new Vector2(0.5f,0.5f);
             photo.gameObject.AddComponent<BossPortrait>();
-            healthLines = Label("×10", plate, new Vector2(70,30), new Vector2(440,-6),22);
+            healthLines = Label("×8", plate, new Vector2(70,30), new Vector2(440,-6),22);
             Image armorTrack = Image("Current carapace track", plate, new Vector2(700,16), new Vector2(-100,-60), new Color(0.1f,0.07f,0.06f));
             shellFill = Image("Current carapace progress", armorTrack.transform, new Vector2(692,10), new Vector2(-346,0),Color.white);
             shellFill.rectTransform.pivot = new Vector2(0,0.5f);
@@ -92,7 +92,7 @@ namespace Nomad.Monsters.Demo
             GetComponent<Nomad.Monsters.SegmentedHealthBar>().enabled = false;
             if (visible)
             {
-                float totalLines = health.CurrentHealth / (float)health.MaxHealth * 10;
+                float totalLines = health.CurrentHealth / (float)health.MaxHealth * DragonBossCombat.HealthLineCount;
                 int lines = Mathf.Max(1,Mathf.CeilToInt(totalLines));
                 float lineFill = totalLines - (lines - 1);
                 fill.sizeDelta = new Vector2(942 * lineFill,20);
@@ -100,20 +100,20 @@ namespace Nomad.Monsters.Demo
                 value.text = health.CurrentHealth.ToString("N0") + " / " + health.MaxHealth.ToString("N0");
                 healthLines.text = "×" + lines;
                 Color armorColor = armor.BreakCount == 0 ? new Color(1,0.6f,0.12f) : new Color(0.72f,0.28f,1);
-                float progress = armor.BreakCount >= 2 ? 1 : 1 - armor.RemainingRatio;
+                float progress = armor.BreakCount >= BossArmor.MaximumBreaks ? 1 : 1 - armor.RemainingRatio;
                 shellFill.rectTransform.sizeDelta = new Vector2(692 * progress,10);
                 shellFill.color = armorColor;
-                shellName.text = armor.BreakCount >= 2 ? "외피·내피 파괴 완료  2/2" :
-                    (armor.BreakCount == 0 ? "외피 파괴 진행  0/2" : "내피 파괴 진행  1/2") + "   " + Mathf.RoundToInt(progress*100) + "%";
+                shellName.text = armor.BreakCount >= BossArmor.MaximumBreaks ? "갑옷 파괴 완료  1/1" :
+                    "갑옷 파괴 진행  0/1" + "   " + Mathf.RoundToInt(progress*100) + "%";
                 portraitRing.GaugeColor = armorColor; portraitRing.Fraction = progress; portraitRing.SetVerticesDirty();
                 if (!portraitReady)
                 {
                     portraitReady = true;
                     frame.GetComponentInChildren<BossPortrait>().Capture(boss);
                 }
-                state.text = "갑옷 파괴 " + armor.BreakCount + "/2 · 받는 피해 " + Mathf.RoundToInt(armor.DamageMultiplier * 100) + "%" + (boss.EnrageTransitioning ? "   ·   광폭 전환" : boss.Enraged ? "   ·   2페이즈 · 광폭" : "");
+                state.text = "갑옷 파괴 " + armor.BreakCount + "/1 · 받는 피해 " + Mathf.RoundToInt(armor.DamageMultiplier * 100) + "%" + (boss.EnrageTransitioning ? "   ·   " + boss.GetComponent<BossEnrageTransition>().TargetPhase + "페이즈 전환" : "   ·   " + boss.BattlePhase + "페이즈" + (boss.Enraged ? " · 광폭" : ""));
                 state.color = boss.EnrageTransitioning || boss.Enraged ? new Color(1, 0.3f, 0.12f) : new Color(0.95f, 0.8f, 0.5f);
-                title.text = boss.EnrageTransitioning ? "잿불의 폭군  ·  광폭화" : boss.Enraged ? "잿불의 폭군  ·  2페이즈 광폭" : "잿불의 폭군  ·  최후의 수호자";
+                title.text = boss.EnrageTransitioning ? "잿불의 폭군  ·  " + boss.GetComponent<BossEnrageTransition>().TargetPhase + "페이즈 전환" : "잿불의 폭군  ·  " + boss.BattlePhase + "페이즈" + (boss.Enraged ? " 광폭" : "");
                 if (health.CurrentHealth < previousHealth) hitFlash = 0.4f;
                 previousHealth = health.CurrentHealth;
                 hitFlash = Mathf.Max(0, hitFlash - Time.deltaTime);

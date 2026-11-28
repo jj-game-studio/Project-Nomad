@@ -19,7 +19,7 @@ namespace Nomad.Game.Editor
         private static readonly DragonPattern[] Patterns={DragonPattern.Circle,DragonPattern.RadialFireballs,DragonPattern.Breath,
             DragonPattern.Rain,DragonPattern.BodySweep,DragonPattern.RedSweep,DragonPattern.OrbitFlames,
             DragonPattern.TrackingFireball,DragonPattern.AimedBreath,DragonPattern.InnerBlast,DragonPattern.OuterBlast,DragonPattern.LavaEruption};
-        private static readonly float[] CaptureAt={1.9f,1.95f,2.25f,3f,1.1f,1.1f,1.4f,1.15f,2.8f,1.4f,1.4f,1.3f};
+        private static readonly float[] CaptureAt={1.9f,1.95f,2.25f,3f,1.8f,1.8f,1.4f,1.15f,2.8f,1.4f,1.4f,1.3f};
         private static DragonBossCombat boss;
         private static BossArena arena;
         private static PlayerEquipmentCombat player;
@@ -80,7 +80,7 @@ namespace Nomad.Game.Editor
                     arena=Object.FindFirstObjectByType<BossArena>();
                     foreach(var monster in Object.FindObjectsByType<MonsterIdentity>(FindObjectsSortMode.None))
                         if(monster.Rank!=MonsterRank.Boss)monster.GetComponent<Health>().TryApplyDamage(int.MaxValue);
-                    boss.AutomaticPatterns=false;boss.AutomaticRockfall=false;
+                    boss.AutomaticPatterns=false;boss.AutomaticRockfall=false;boss.AutomaticPressure=false;
                     boss.GetComponent<BossArrival>().Skip();
                     player.GetComponent<PlayerMovement>().enabled=false;
                     player.GetComponent<Health>().IsInvulnerable=true;
@@ -97,7 +97,7 @@ namespace Nomad.Game.Editor
                 {
                     if(boss.Phase==DragonPhase.Stunned&&boss.Remaining>0)return;
                     boss.GetComponent<NavMeshAgent>().Warp(arena.Center);
-                    Place(Patterns[index]==DragonPattern.BodySweep||Patterns[index]==DragonPattern.RedSweep?5:9);
+                    Place(Patterns[index]==DragonPattern.BodySweep||Patterns[index]==DragonPattern.RedSweep?5:Patterns[index]==DragonPattern.TrackingFireball?15:9);
                     boss.BeginPattern(Patterns[index]);
                     capturedLock=false;
                     Require(boss.Pattern==Patterns[index],"패턴 실행 "+Patterns[index]);
@@ -146,8 +146,15 @@ namespace Nomad.Game.Editor
                 if(stage==6)
                 {
                     if(Time.time<since+0.18f)return;
-                    Capture("SecondBreak",true);
-                    var hp=boss.GetComponent<Health>();hp.TryApplyDamage(hp.CurrentHealth-Mathf.FloorToInt(hp.MaxHealth*0.2f),DamageKind.Fall);
+                    Require(boss.GetComponent<BossArmor>().BreakCount==1,"파괴 최대1회");
+                    var hp=boss.GetComponent<Health>();hp.TryApplyDamage(hp.CurrentHealth-Mathf.FloorToInt(hp.MaxHealth*0.5f),DamageKind.Fall);
+                    since=Time.time;stage=9;return;
+                }
+                if(stage==9)
+                {
+                    if(Time.time<since+4.6f)return;
+                    Require(boss.BattlePhase==2&&!boss.Enraged,"남은4줄 2페이즈");Capture("PhaseTwo");
+                    var hp=boss.GetComponent<Health>();hp.TryApplyDamage(hp.CurrentHealth-Mathf.FloorToInt(hp.MaxHealth*DragonBossCombat.EnrageHealthRatio),DamageKind.Fall);
                     since=Time.time;stage=7;return;
                 }
                 if(stage==7)
@@ -161,7 +168,7 @@ namespace Nomad.Game.Editor
                 {
                     if(Time.time<since+2.25f)return;
                     Require(GameObject.Find("Boss final ash explosion")!=null,"사망 폭발");Capture("DeathBurst");
-                    Debug.Log("BOSS_FOLLOWUP22_PASS mode="+SessionState.GetString(Key+".mode","debug")+" patterns="+Patterns.Length+" armor=2 enrage=20% rocks=pass death=pass");
+                    Debug.Log("BOSS_FOLLOWUP22_PASS mode="+SessionState.GetString(Key+".mode","debug")+" patterns="+Patterns.Length+" armor=1 phases=8/4/2 rocks=pass death=pass");
                     Finish(0);
                 }
             }

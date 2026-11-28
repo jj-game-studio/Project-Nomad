@@ -8,6 +8,7 @@ namespace Nomad.Monsters.Demo
 
         private void PrepareAdditionalPattern(DragonPattern pattern, float windup)
         {
+            if (pattern == DragonPattern.TrackingFireball) BossTargetMarker.Create(effects, target, arena, windup);
             if (pattern == DragonPattern.RedSweep) PrepareBodySweep(windup);
             if (pattern == DragonPattern.AimedBreath)
                 aimedBreath = BossLineBreath.Create(effects, this, arena, target, windup);

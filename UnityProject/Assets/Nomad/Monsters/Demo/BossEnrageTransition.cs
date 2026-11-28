@@ -11,8 +11,9 @@ namespace Nomad.Monsters.Demo
         public const float Seconds = 4.2f;
         public bool Started { get; private set; }
         public bool Completed { get; private set; }
+        public int TargetPhase { get; private set; }
         public float Progress => Started ? Mathf.Clamp01((Time.time - since) / Seconds) : 0;
-        public float VisualAmount => Mathf.SmoothStep(0, 1, Progress);
+        public float VisualAmount => !Started ? 0 : TargetPhase == 2 ? Mathf.SmoothStep(0, 0.35f, Progress) : Mathf.SmoothStep(0.35f, 1, Progress);
         private DragonBossCombat boss;
         private Health health, player;
         private PlayerBossReaction reaction;
@@ -42,7 +43,7 @@ namespace Nomad.Monsters.Demo
         private void Update()
         {
             RestorePose();
-            if (!Started && boss.Introduced && boss.EnrageRequested) Begin();
+            if ((!Started || Completed) && boss.Introduced && boss.EnrageRequested) Begin();
             if (!Started || Completed) return;
             if (health.IsDead)
             {
@@ -69,6 +70,9 @@ namespace Nomad.Monsters.Demo
         private void Begin()
         {
             Started = true;
+            Completed = false;
+            burst = false;
+            TargetPhase = boss.RequestedBattlePhase;
             since = Time.time;
             boss.BeginEnrage();
             immune = health.IsCombatImmune;

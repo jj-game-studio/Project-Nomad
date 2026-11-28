@@ -8,19 +8,20 @@ namespace Nomad.Monsters.Demo
 
         private void PrepareLavaEruption(float windup)
         {
-            int count = Random.Range(4, 6);
+            const int count = 3;
             var points = new System.Collections.Generic.List<Vector3>();
             for (int index = 0; index < count; index++)
             {
-                Vector3 point = ClampPoint(target.transform.position);
+                Vector3 point = transform.position;
                 for (int attempt = 0; attempt < 48; attempt++)
                 {
-                    if (Vector3.Distance(transform.position, point) >= 7 + Tuning.LavaEruptionRadius &&
+                    point = ClampPoint(transform.position + Quaternion.Euler(0, Random.Range(0, 360), 0) * Vector3.forward * Random.Range(8.5f, 14));
+                    float distance = Vector3.ProjectOnPlane(point - transform.position, Vector3.up).magnitude;
+                    if (distance >= 8.5f && distance <= 14 &&
                         !points.Exists(existing => Vector3.Distance(existing, point) < Tuning.LavaEruptionRadius * 2 + 0.5f)) break;
-                    Vector3 center = attempt < 12 ? transform.position : arena.Center;
-                    point = ClampPoint(center + Quaternion.Euler(0, Random.Range(0, 360), 0) * Vector3.forward * Random.Range(11, 22));
                 }
-                if (Vector3.Distance(transform.position, point) < 7 + Tuning.LavaEruptionRadius ||
+                float spacing = Vector3.ProjectOnPlane(point - transform.position, Vector3.up).magnitude;
+                if (spacing < 8.5f || spacing > 14 ||
                     points.Exists(existing => Vector3.Distance(existing, point) < Tuning.LavaEruptionRadius * 2 + 0.5f)) continue;
                 points.Add(point);
                 BossHazard eruption = Area(point, Tuning.LavaEruptionRadius, 360, windup, 0.55f, 26);

@@ -23,18 +23,18 @@ namespace Nomad.Monsters.Demo
         public int FirePoolCount = 4;
         public float FirePoolRadius = 2.8f;
 
-        public int RainWaves = 17;
+        public int RainWaves = 8;
         public int RainPerWave = 3;
         public float RainRadius = 1.65f;
         public float RainFallSeconds = 1f;
-        public float RainInterval = 0.35f;
+        public float RainInterval = 0.32f;
 
         public float ChargeInterval = 34;
         public float ChargeWindup = 2.8f;
         public float ChargeSpeed = 15;
 
-        public float BodySweepRadius = 7;
-        public float BodySweepWindup = 0.85f;
+        public float BodySweepRadius = 6;
+        public float BodySweepWindup = 1.65f;
 
         public float RockfallInterval = 9;
         public float RockfallWarning = 1.1f;

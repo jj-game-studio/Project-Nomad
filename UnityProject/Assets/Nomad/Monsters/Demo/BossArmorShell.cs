@@ -11,8 +11,8 @@ namespace Nomad.Monsters.Demo
         private BossArmor armor;
         private DragonBossCombat boss;
         private Health health;
-        private readonly List<SkinnedMeshRenderer>[] layers = { new(), new() };
-        public int LayersVisible => 2 - armor.BreakCount;
+        private readonly List<SkinnedMeshRenderer>[] layers = { new() };
+        public int LayersVisible => BossArmor.MaximumBreaks - armor.BreakCount;
 
         public void Configure(DragonBossCombat owner)
         {
@@ -27,7 +27,7 @@ namespace Nomad.Monsters.Demo
             foreach (var source in sources)
             {
                 if (source.name.Contains("outline")) continue;
-                for (int layer = armor.BreakCount; layer < 2; layer++)
+                for (int layer = armor.BreakCount; layer < BossArmor.MaximumBreaks; layer++)
                 {
                     var root = new GameObject(layer == 0 ? "Outer fitted carapace" : "Inner fitted carapace");
                     root.transform.SetParent(source.transform, false);
@@ -45,7 +45,7 @@ namespace Nomad.Monsters.Demo
         private void LateUpdate()
         {
             if (boss == null || armor == null) return;
-            for (int layer = 0; layer < 2; layer++)
+            for (int layer = 0; layer < BossArmor.MaximumBreaks; layer++)
             foreach (var shell in layers[layer])
             {
                 if (shell == null) continue;
@@ -64,7 +64,7 @@ namespace Nomad.Monsters.Demo
         private void Shatter(int count)
         {
             int layer = count - 1;
-            if (layer < 0 || layer >= 2) return;
+            if (layer < 0 || layer >= BossArmor.MaximumBreaks) return;
             foreach (var shell in layers[layer])
             {
                 if (shell == null) continue;

@@ -44,6 +44,7 @@ namespace Nomad.Monsters.Demo
                 pressedAt < impact - Mathf.Min(SlamInputWindow,SlamLead(boss)) || pressedAt > impact + LateInputSeconds)) return false;
             if ((boss.Pattern != DragonPattern.Circle && boss.Pattern != DragonPattern.BodySweep) || !Flashing || player != target || player.IsDead || boss.Phase == DragonPhase.Dead ||
                 Vector3.ProjectOnPlane(player.transform.position - transform.position, Vector3.up).magnitude > range) return false;
+            if (boss.Pattern == DragonPattern.BodySweep && !boss.CanParrySweep(player)) return false;
             Armed = false;
             boss.ResolveParry();
             return true;

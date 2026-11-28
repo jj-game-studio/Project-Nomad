@@ -7,12 +7,13 @@ namespace Nomad.Monsters.Demo
     [RequireComponent(typeof(Health))]
     public sealed class BossArmor : MonoBehaviour, ICombatDamageModifier
     {
+        public const int MaximumBreaks = 1;
         public const int ReferenceHealth = 8250;
         public int BreakCount { get; private set; }
         public const float DurabilityPerLayer = 1450;
         public float Durability { get; private set; } = DurabilityPerLayer;
-        public float RemainingRatio => BreakCount >= 2 ? 0 : Durability / DurabilityPerLayer;
-        public float DamageMultiplier => BreakCount == 0 ? 0.35f : BreakCount == 1 ? 1.1f : 2.2f;
+        public float RemainingRatio => BreakCount >= MaximumBreaks ? 0 : Durability / DurabilityPerLayer;
+        public float DamageMultiplier => BreakCount == 0 ? 0.35f : 2.2f;
         public event Action<int> Broken;
         private Health health;
 
@@ -40,12 +41,12 @@ namespace Nomad.Monsters.Demo
 
         public void DamageArmor(float amount)
         {
-            if (health.IsDead || BreakCount >= 2 || amount <= 0) return;
+            if (health.IsDead || BreakCount >= MaximumBreaks || amount <= 0) return;
             Durability = Mathf.Max(0, Durability - amount);
             if (Durability <= 0)
             {
                 BreakCount++;
-                Durability = BreakCount < 2 ? DurabilityPerLayer : 0;
+                Durability = BreakCount < MaximumBreaks ? DurabilityPerLayer : 0;
                 Broken?.Invoke(BreakCount);
             }
         }

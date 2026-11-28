@@ -111,7 +111,7 @@ namespace Nomad.Tests
             Vector3 before = scene.Player.transform.position;
             int hp = health.CurrentHealth;
             boss.BeginPattern(DragonPattern.BodySweep);
-            yield return Wait(1.6f);
+            yield return Wait(boss.Remaining + 0.55f);
             Assert.That(health.CurrentHealth, Is.LessThan(hp));
             Assert.That(scene.Player.GetComponent<PlayerBossReaction>().Locked, Is.True);
             Assert.That(Vector3.Distance(before, scene.Player.transform.position), Is.GreaterThan(1));
@@ -136,7 +136,7 @@ namespace Nomad.Tests
         }
 
         [UnityTest]
-        public IEnumerator EnrageRoarsPushesAndKnocksDownThenUnlocksPhaseTwo()
+        public IEnumerator EnrageRoarsPushesAndKnocksDownThenUnlocksPhaseThree()
         {
             var boss = scene.Boss;
             boss.GetComponent<BossArrival>().Skip();
@@ -164,7 +164,7 @@ namespace Nomad.Tests
             Assert.That(boss.EnrageTransitioning, Is.False);
             Assert.That(scene.Player.InputBlocked, Is.False);
             Assert.That(scene.Player.GetComponent<PlayerBossReaction>().Locked, Is.False);
-            Assert.That(Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(text => text.text.Contains("2페이즈")), Is.True);
+            Assert.That(Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(text => text.text.Contains("3페이즈")), Is.True);
             Canvas.ForceUpdateCanvases();
             var flames = boss.GetComponentInChildren<BossHealthFlameGraphic>();
             Assert.That(flames.Intensity, Is.GreaterThan(0.5f));

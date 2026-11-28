@@ -22,6 +22,7 @@ namespace Nomad.Monsters.Demo
         public void FinishEnrage()
         {
             if (health.IsDead) return;
+            BattlePhase = enrage.TargetPhase;
             nextCharge = Mathf.Max(nextCharge, Time.time + 5);
             Recover();
         }

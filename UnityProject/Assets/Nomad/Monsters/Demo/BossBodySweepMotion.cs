@@ -39,7 +39,7 @@ namespace Nomad.Monsters.Demo
             weight = Mathf.MoveTowards(weight, winding || swinging ? 1 : 0, Time.deltaTime * 6);
             if (weight <= 0) return;
             float twist = winding ? -28 * Mathf.Clamp01(1 - boss.Remaining / boss.Tuning.BodySweepWindup)
-                : Mathf.Lerp(-28, 65, Mathf.SmoothStep(0, 1, (Time.time - releaseAt) / 0.35f));
+                : Mathf.Lerp(-28, 22, Mathf.SmoothStep(0, 1, (Time.time - releaseAt) / 0.35f));
             original = root.localRotation;
             root.rotation = Quaternion.AngleAxis(twist * weight, transform.up) * root.rotation;
             applied = root.localRotation;

@@ -15,6 +15,7 @@ namespace Nomad.Monsters.Demo
         private void TickIndependentHazards()
         {
             if (!PlayerInside || arena.IsLocked || Phase == DragonPhase.Waiting || Phase == DragonPhase.Enraging) return;
+            TickDistancePressure();
             if (AutomaticRockfall && Time.time >= nextRockfall) DropRocks();
         }
 

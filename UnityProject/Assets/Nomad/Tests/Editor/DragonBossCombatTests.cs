@@ -72,7 +72,7 @@ namespace Nomad.Tests
             boss.GetComponent<BossArrival>().Skip();
             combat.AutomaticPatterns = false;
             combat.AutomaticRockfall = false;
-            arena.GetComponentInChildren<BossOrbitingFlames>().enabled = false;
+            combat.AutomaticPressure = false;
             Physics.SyncTransforms();
         }
 
@@ -159,17 +159,17 @@ namespace Nomad.Tests
                 Vector2 pointer = camera.WorldToScreenPoint(boss.transform.position + Vector3.up);
                 float started = Time.time;
                 int attacks = 0, skills = 0;
-                float firstBreakAt = -1, secondBreakAt = -1, enrageAt = -1;
+                float firstBreakAt = -1, enrageAt = -1;
                 // 8초마다 4.4초 공격, 3.6초 회피. 실제 선딜·쿨다운·스킬·갑옷 보정을 통과합니다.
                 while (!boss.IsDead && Time.time - started < 180)
                 {
-                    // 패링 반격과 바위 충돌로 30초/60초에 갑옷을 순차 파괴하는 기준 전투입니다.
+                    // 30초에 갑옷을 한 번 파괴하는 기준 전투입니다.
                     var armor = boss.GetComponent<BossArmor>();
-                    if ((armor.BreakCount == 0 && Time.time - started >= 30) || (armor.BreakCount == 1 && Time.time - started >= 60))
+                    if (armor.BreakCount == 0 && Time.time - started >= 30)
                     {
                         boss.GetComponent<BossArmor>().ApplyParryBreak();
                         armor.DamageArmor(BossArmor.DurabilityPerLayer * 0.65f);
-                        if (armor.BreakCount == 1) firstBreakAt = Time.time - started; else secondBreakAt = Time.time - started;
+                        firstBreakAt = Time.time - started;
                     }
                     if (enrageAt < 0 && boss.CurrentHealth <= boss.MaxHealth * DragonBossCombat.EnrageHealthRatio) enrageAt = Time.time - started;
                     // 모든 단계에 같은 8초 중 4.4초 공격/3.6초 회피 기준을 적용합니다.
@@ -181,13 +181,12 @@ namespace Nomad.Tests
                     yield return null;
                 }
                 float elapsed = Time.time - started;
-                Debug.Log($"BOSS_REFERENCE_FIGHT seconds={elapsed:0.0} health={boss.MaxHealth} weapon=B+1 crit=off attacks={attacks} skills={skills} firstBreak={firstBreakAt:0.0} secondBreak={secondBreakAt:0.0} enrage={enrageAt:0.0} attackWindow=4.4/8;allPhases=same");
+                Debug.Log($"BOSS_REFERENCE_FIGHT seconds={elapsed:0.0} health={boss.MaxHealth} weapon=B+1 crit=off attacks={attacks} skills={skills} firstBreak={firstBreakAt:0.0} enrage={enrageAt:0.0} attackWindow=4.4/8;allPhases=same");
                 Assert.That(boss.IsDead, Is.True);
                 Assert.That(firstBreakAt, Is.InRange(30,30.2f));
-                Assert.That(secondBreakAt, Is.InRange(60,60.2f));
                 Assert.That(enrageAt, Is.InRange(elapsed * 0.7f,elapsed));
-                Assert.That(elapsed, Is.InRange(135f, 175f));
-                Assert.That(boss.GetComponent<BossArmor>().BreakCount, Is.EqualTo(2), "패링/바위 활용 후 두 단계 파괴");
+                Assert.That(elapsed, Is.InRange(90f, 175f));
+                Assert.That(boss.GetComponent<BossArmor>().BreakCount, Is.EqualTo(1), "패링/바위 활용 후 한 번만 파괴");
             }
             finally
             {
@@ -456,7 +455,7 @@ namespace Nomad.Tests
         }
 
         [UnityTest]
-        public IEnumerator ArmorDurabilityBreaksTwiceAndKnocksDownWithSeparateAnimation()
+        public IEnumerator ArmorDurabilityBreaksOnceAndKnocksDownWithSeparateAnimation()
         {
             BossArmor armor = boss.GetComponent<BossArmor>();
             combat.BeginPattern(DragonPattern.Circle);
@@ -465,7 +464,7 @@ namespace Nomad.Tests
             yield return null;
             Assert.That(combat.Phase, Is.EqualTo(DragonPhase.Stunned), "파괴 후 녹다운 딜타임");
             Assert.That(armor.BreakCount, Is.EqualTo(1));
-            Assert.That(armor.ModifyCombatDamage(100), Is.EqualTo(110));
+            Assert.That(armor.ModifyCombatDamage(100), Is.EqualTo(220));
             Assert.That(boss.GetComponentsInChildren<Transform>().Any(item => item.name.Contains("stun star")), Is.False);
             Assert.That(combat.Effects.GetComponentsInChildren<BossHazard>().Length, Is.Zero);
             Assert.That(combat.Remaining, Is.InRange(3, 3.2f));
@@ -476,12 +475,12 @@ namespace Nomad.Tests
             boss.GetComponent<BossArmor>().ApplyParryBreak();
             armor.DamageArmor(BossArmor.DurabilityPerLayer * 0.65f);
             yield return null;
-            Assert.That(armor.BreakCount, Is.EqualTo(2));
+            Assert.That(armor.BreakCount, Is.EqualTo(1));
             Assert.That(armor.ModifyCombatDamage(100), Is.EqualTo(220));
             Assert.That(combat.Phase, Is.EqualTo(DragonPhase.Stunned));
             boss.TryApplyDamage(boss.MaxHealth, DamageKind.Fall);
             yield return null;
-            Assert.That(armor.BreakCount, Is.EqualTo(2), "최대 두 번만 파괴");
+            Assert.That(armor.BreakCount, Is.EqualTo(1), "최대 한 번만 파괴");
             Assert.That(combat.Phase, Is.EqualTo(DragonPhase.Dead));
             Assert.That(combat.Effects.childCount, Is.Zero);
         }
@@ -512,7 +511,7 @@ namespace Nomad.Tests
             yield return Wait(3.4f);
             combat.BeginPattern(DragonPattern.LavaEruption);
             BossHazard[] pools = combat.Effects.GetComponentsInChildren<BossHazard>().Where(h=>h.EmitsFlame).ToArray();
-            Assert.That(pools.Length, Is.InRange(4,5));
+            Assert.That(pools.Length, Is.EqualTo(3));
             player.transform.position = pools[0].transform.position;
             Physics.SyncTransforms();
             int hp = player.CurrentHealth;
@@ -576,13 +575,13 @@ namespace Nomad.Tests
         }
 
         [UnityTest]
-        public IEnumerator RainContinuesLongerAndSpawnsFiftyOneFireballs()
+        public IEnumerator RainEndsInHalfTheTimeAndSpawnsTwentyFourFireballs()
         {
             combat.BeginPattern(DragonPattern.Rain);
-            yield return Wait(7.1f);
-            Assert.That(combat.Phase, Is.EqualTo(DragonPhase.Active));
-            Assert.That(combat.RainProjectilesSpawned, Is.EqualTo(51));
-            yield return Wait(0.9f);
+            yield return Wait(4.7f);
+            Assert.That(combat.Phase, Is.EqualTo(DragonPhase.Recovery));
+            Assert.That(combat.RainProjectilesSpawned, Is.EqualTo(24));
+            yield return Wait(0.3f);
             Assert.That(combat.Effects.GetComponentsInChildren<BossHazard>().Length, Is.Zero);
         }
 

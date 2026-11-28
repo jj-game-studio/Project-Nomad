@@ -188,23 +188,9 @@ namespace Nomad.Tests
                 Assert.That(sequence.GetComponentsInChildren<MeshRenderer>().Any(renderer => renderer.sharedMaterial.shader.name == "Nomad/Swirling Fire Annulus"), Is.True);
                 yield return Wait(0.22f);
             }
-            var orbit = scene.Arena.GetComponentInChildren<BossOrbitingFlames>();
-            Assert.That(orbit.OrbCount, Is.EqualTo(3));
-            orbit.enabled = true;
-            scene.Player.GetComponent<Nomad.Player.PlayerMovement>().enabled = false;
-            boss.GetComponent<NavMeshAgent>().Warp(scene.Arena.Center + Vector3.right * 2);
-            yield return null;
-            foreach (Transform orb in orbit.transform)
-                Assert.That(Vector3.ProjectOnPlane(orb.position - boss.transform.position, Vector3.up).magnitude, Is.EqualTo(2.85f).Within(0.05f));
-            scene.GodMode = false;
-            scene.Player.GetComponent<Health>().IsCombatImmune = false;
-            PlaceHero(orbit.transform.GetChild(0).position - Vector3.up * 1.1f);
-            Vector3 before = scene.Player.transform.position;
-            yield return Wait(0.5f);
-            Assert.That(Vector3.Distance(before, scene.Player.transform.position), Is.InRange(0.9f, 2.1f), "구체 접촉은 짧고 약한 밀침");
-            boss.Stun(0.5f);
-            yield return null;
-            Assert.That(orbit.transform.GetChild(0).gameObject.activeSelf, Is.False, "녹다운 딜타임은 구체로 방해하지 않음");
+            Assert.That(scene.Arena.GetComponentInChildren<BossOrbitingFlames>(), Is.Null, "공전 운석 제거");
+            boss.DropCloseMeteors();
+            Assert.That(scene.Arena.GetComponentsInChildren<BossFireball>().Count(ball => ball.IsMeteor), Is.EqualTo(2));
         }
 
         private void AssertBandHit(float distance, bool expected)

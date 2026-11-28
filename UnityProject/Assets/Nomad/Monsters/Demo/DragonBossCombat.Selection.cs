@@ -6,6 +6,8 @@ namespace Nomad.Monsters.Demo
     public sealed partial class DragonBossCombat
     {
         private DragonPattern? queuedPattern;
+        public const float TrackingMinimumRange = 10, RainCooldown = 22;
+        private float nextRainPattern;
         public const float MaximumParryGap = 10;
         private float lastParryPatternAt;
         public float ParryPatternGap => Mathf.Max(0, Time.time - lastParryPatternAt);
@@ -14,10 +16,11 @@ namespace Nomad.Monsters.Demo
 
         private DragonPattern GuaranteedParry(float distance)
         {
-            var choices = new List<DragonPattern> { DragonPattern.RadialFireballs, DragonPattern.TrackingFireball };
+            var choices = new List<DragonPattern> { DragonPattern.RadialFireballs };
+            if (distance >= TrackingMinimumRange) choices.Add(DragonPattern.TrackingFireball);
             if (distance <= Tuning.BodySweepRadius) choices.Add(DragonPattern.BodySweep);
             if (distance <= 5.5f) choices.Add(DragonPattern.Circle);
-            choices.Remove(Pattern);
+            if (choices.Count > 1) choices.Remove(Pattern);
             return choices[Random.Range(0, choices.Count)];
         }
 
@@ -26,7 +29,8 @@ namespace Nomad.Monsters.Demo
             if (ParryPatternGap >= MaximumParryGap) return GuaranteedParry(targetDistance);
             var choices = new List<DragonPattern>();
             foreach (DragonPattern pattern in Rotation)
-                if (AttacksStarted == 0 || pattern != Pattern) choices.Add(pattern);
+                if ((AttacksStarted == 0 || pattern != Pattern) &&
+                    (pattern != DragonPattern.Rain || Time.time >= nextRainPattern)) choices.Add(pattern);
             if (targetDistance <= Tuning.BodySweepRadius)
             {
                 if (Pattern != DragonPattern.BodySweep) choices.Add(DragonPattern.BodySweep);
@@ -34,18 +38,10 @@ namespace Nomad.Monsters.Demo
             }
             else
             {
-                if (Pattern != DragonPattern.TrackingFireball) choices.Add(DragonPattern.TrackingFireball);
+                if (targetDistance >= TrackingMinimumRange && Pattern != DragonPattern.TrackingFireball) choices.Add(DragonPattern.TrackingFireball);
                 if (Pattern != DragonPattern.AimedBreath) choices.Add(DragonPattern.AimedBreath);
             }
             if (Time.time >= nextCharge && Pattern != DragonPattern.Charge) choices.Add(DragonPattern.Charge);
-            if (GetComponent<BossArmor>().BreakCount > 0 && Pattern != DragonPattern.LavaEruption)
-            {
-                choices.Add(DragonPattern.LavaEruption);
-                choices.Add(DragonPattern.LavaEruption);
-                choices.Add(DragonPattern.LavaEruption);
-                choices.Add(DragonPattern.LavaEruption);
-                choices.Add(DragonPattern.LavaEruption);
-            }
             return choices[Random.Range(0, choices.Count)];
         }
 

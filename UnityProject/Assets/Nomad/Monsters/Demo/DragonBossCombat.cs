@@ -10,13 +10,13 @@ namespace Nomad.Monsters.Demo
     [DefaultExecutionOrder(120)]
     public sealed partial class DragonBossCombat : MonoBehaviour
     {
-        public const int RainWaves = 17;
+        public const int RainWaves = 8;
         public const int RainPerWave = 3;
-        public const float RainInterval = 0.35f;
+        public const float RainInterval = 0.32f;
         public const float CircleRadius = 18f;
         public const float BreathRange = 18;
         public const float BreathAngle = 90;
-        public const float RainDuration = 6.75f;
+        public const float RainDuration = 3.39f;
         public const int RadialFireballCount = 12;
         public bool AutomaticPatterns { get; set; } = true;
         public int AttacksStarted { get; private set; }
@@ -28,13 +28,16 @@ namespace Nomad.Monsters.Demo
         public Transform Effects => effects;
         public bool Introduced => arrival == null || arrival.Landed;
         public BossCombatTuning Tuning { get; private set; } = new BossCombatTuning();
-        public const float EnrageHealthRatio = 0.2f;
-        public bool EnrageRequested => health != null && !health.IsDead && health.CurrentHealth <= health.MaxHealth * EnrageHealthRatio;
-        public bool Enraged => enrage != null && enrage.Completed && health != null && !health.IsDead;
+        public const int HealthLineCount = 8;
+        public const float EnrageHealthRatio = 0.25f;
+        public int BattlePhase { get; private set; } = 1;
+        public int RequestedBattlePhase => health == null ? 1 : health.CurrentHealth <= health.MaxHealth * EnrageHealthRatio ? 3 : health.CurrentHealth <= health.MaxHealth * 0.5f ? 2 : 1;
+        public bool EnrageRequested => health != null && !health.IsDead && RequestedBattlePhase > BattlePhase;
+        public bool Enraged => enrage != null && enrage.Completed && BattlePhase == 3 && health != null && !health.IsDead;
         public float EnrageAmount => enrage != null ? enrage.VisualAmount : 0;
         public bool EnrageTransitioning => Phase == DragonPhase.Enraging;
         private BossEnrageTransition enrage;
-        public float Tempo => Enraged ? 1.5f : 1;
+        public float Tempo => Enraged ? 1.5f : BattlePhase == 2 ? 1.15f : 1;
         public float MoveSpeed => Enraged ? 8 : 6;
         public float LeapDuration => BossJumpSlam.LeapSeconds / Tempo;
         public int ParrySuccesses { get; private set; }
@@ -102,7 +105,8 @@ namespace Nomad.Monsters.Demo
             effects.SetParent(arena.transform, false);
             background = new GameObject("Independent boss hazards").transform;
             background.SetParent(arena.transform, false);
-            BossOrbitingFlames.Create(background, this, arena, target, 0, float.PositiveInfinity);
+            nextCloseMeteor = Time.time + 7;
+            nextLava = Time.time + 7;
             status = new GameObject("Boss action").AddComponent<TextMesh>();
             status.transform.SetParent(transform, false);
             status.transform.localPosition = Vector3.up * 4.2f;
@@ -211,7 +215,8 @@ namespace Nomad.Monsters.Demo
             // 낙하는 현재 공격을 끊지 않는 별도 환경 공격입니다.
             if (pattern == DragonPattern.Rockfall) { DropRocks(); return; }
             if (pattern == DragonPattern.FirePool || ((pattern == DragonPattern.BodySweep || pattern == DragonPattern.RedSweep) && Vector3.Distance(transform.position, target.transform.position) > Tuning.BodySweepRadius) || (pattern == DragonPattern.LavaEruption && GetComponent<BossArmor>().BreakCount == 0) || pattern == DragonPattern.Basic || EnrageTransitioning || health == null || health.IsDead || !Introduced || !PlayerInside || arena.IsLocked ||
-                (Phase == DragonPhase.Stunned && Time.time < until)) return;
+                (Phase == DragonPhase.Stunned && Time.time < until) ||
+                (pattern == DragonPattern.TrackingFireball && Vector3.Distance(transform.position, target.transform.position) < TrackingMinimumRange)) return;
             tactics.Stop();
             Pause();
             parrySignal.Clear();
@@ -219,6 +224,7 @@ namespace Nomad.Monsters.Demo
             Pattern = pattern;
             AttacksStarted++;
             if (IsParryPattern(pattern)) lastParryPatternAt = Time.time;
+            if (pattern == DragonPattern.Rain) nextRainPattern = Time.time + RainCooldown;
             Phase = DragonPhase.Windup;
             aim = ClampPoint(target.transform.position);
             direction = Vector3.ProjectOnPlane(aim - transform.position, Vector3.up).normalized;
@@ -229,6 +235,7 @@ namespace Nomad.Monsters.Demo
                 pattern == DragonPattern.Rain ? 0.7f :
                 pattern == DragonPattern.LavaEruption ? Tuning.LavaEruptionWarning : pattern == DragonPattern.OrbitFlames ? 1.2f : pattern == DragonPattern.Breath ? Tuning.BreathPreparation : 0.9f;
             windup /= Tempo;
+            if (pattern == DragonPattern.BodySweep || pattern == DragonPattern.RedSweep) windup = Mathf.Max(1.1f, windup);
             if (pattern == DragonPattern.AimedBreath) windup = BossLineBreath.AimSeconds / Tempo + BossLineBreath.LockSeconds;
             if (pattern == DragonPattern.InnerBlast || pattern == DragonPattern.OuterBlast) windup = 1.2f / Tempo;
             if (pattern == DragonPattern.Breath) windup += BossBreathBackstep.Seconds;

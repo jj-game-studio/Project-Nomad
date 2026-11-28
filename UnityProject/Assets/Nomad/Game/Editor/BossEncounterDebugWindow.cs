@@ -136,9 +136,7 @@ namespace Nomad.Game.Editor
                     GUILayout.Label("낙하 바위 " + boss.GetComponentInParent<BossArena>().RockCount + "/" + BossArena.MaximumRockCount);
                     break;
                 case DragonPattern.OrbitFlames:
-                    t.OrbitRadius = Slider("밀착 공전 거리 (m)", t.OrbitRadius, 2.4f, 4);
-                    t.OrbitKnockback = Slider("구체 밀침 (m)", t.OrbitKnockback, 0.5f, 3);
-                    t.OrbitSpeed = Slider("공전 속도 (도/초)", t.OrbitSpeed, 8, 28);
+                    GUILayout.Label("안/밖 안전지대를 세 번 바꾸는 장판입니다. 공전 운석은 제거했습니다.");
                     break;
                 case DragonPattern.LavaEruption:
                     t.LavaEruptionRadius = Slider("분출 범위 (m)", t.LavaEruptionRadius, 1.5f, 4);
@@ -149,7 +147,7 @@ namespace Nomad.Game.Editor
                     t.BodySweepWindup = Slider("전조 (초)", t.BodySweepWindup, 0.8f, 2);
                     break;
                 case DragonPattern.Rain:
-                    t.RainWaves = Mathf.RoundToInt(Slider("낙하 횟수", t.RainWaves, 8, 30));
+                    t.RainWaves = Mathf.RoundToInt(Slider("낙하 횟수", t.RainWaves, 1, 30));
                     t.RainPerWave = Mathf.RoundToInt(Slider("동시 개수", t.RainPerWave, 1, 5));
                     t.RainRadius = Slider("범위 (m)", t.RainRadius, 1, 3);
                     t.RainFallSeconds = Slider("낙하 시간 (초)", t.RainFallSeconds, 0.6f, 1.5f);

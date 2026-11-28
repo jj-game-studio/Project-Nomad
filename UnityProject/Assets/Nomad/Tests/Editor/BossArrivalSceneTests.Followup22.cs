@@ -19,21 +19,32 @@ namespace Nomad.Tests
             var boss=scene.Boss; boss.GetComponent<BossArrival>().Skip();
             yield return Wait(0.15f);
             var skins=boss.GetComponentsInChildren<SkinnedMeshRenderer>().Where(r=>r.name.Contains("fitted carapace")).ToArray();
-            Assert.That(skins.Length,Is.GreaterThanOrEqualTo(2));
+            Assert.That(skins.Length,Is.GreaterThanOrEqualTo(1));
             Assert.That(skins.All(r=>r.bones.Length>0&&r.sharedMesh!=null),Is.True);
-            Assert.That(boss.GetComponentsInChildren<Text>().Any(t=>t.text=="×10"),Is.True);
+            Assert.That(boss.GetComponentsInChildren<Text>().Any(t=>t.text=="×8"),Is.True);
             Health hp=boss.GetComponent<Health>();
-            hp.TryApplyDamage(Mathf.FloorToInt(hp.MaxHealth*0.79f),DamageKind.Fall);
+            hp.TryApplyDamage(Mathf.FloorToInt(hp.MaxHealth*0.49f),DamageKind.Fall);
             yield return null;
             Assert.That(boss.EnrageRequested,Is.False);
             hp.TryApplyDamage(Mathf.CeilToInt(hp.MaxHealth*0.02f),DamageKind.Fall);
             yield return null;
-            Assert.That(boss.EnrageRequested,Is.True);
+            Assert.That(boss.EnrageTransitioning,Is.True);
+            Assert.That(boss.BattlePhase,Is.EqualTo(1),"포효 완료 전에는 이전 페이즈");
+            yield return Wait(4.4f);
+            Assert.That(boss.BattlePhase,Is.EqualTo(2));
+            Assert.That(boss.Enraged,Is.False);
+            hp.TryApplyDamage(hp.CurrentHealth-Mathf.FloorToInt(hp.MaxHealth*0.25f),DamageKind.Fall);
+            yield return null;
+            Assert.That(boss.EnrageTransitioning,Is.True);
+            Assert.That(boss.BattlePhase,Is.EqualTo(2));
             Assert.That(boss.GetComponentsInChildren<Text>().Any(t=>t.text=="×2"),Is.True);
+            yield return Wait(4.4f);
+            Assert.That(boss.BattlePhase,Is.EqualTo(3));
+            Assert.That(boss.Enraged,Is.True);
             boss.GetComponent<BossArmor>().DamageArmor(BossArmor.DurabilityPerLayer);
             yield return null;
-            Assert.That(boss.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r=>r.name=="Outer fitted carapace"),Is.False);
-            Assert.That(boss.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r=>r.name=="Inner fitted carapace"),Is.True);
+            Assert.That(boss.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r=>r.name=="Outer fitted carapace"||r.name=="Inner fitted carapace"),Is.False);
+
         }
 
         [UnityTest]
@@ -46,7 +57,7 @@ namespace Nomad.Tests
             Assert.That(far.Contains(DragonPattern.BodySweep)||far.Contains(DragonPattern.RedSweep),Is.False);
             Assert.That(far.Contains(DragonPattern.TrackingFireball)&&far.Contains(DragonPattern.AimedBreath),Is.True);
             Assert.That(far.Contains(DragonPattern.InnerBlast)&&far.Contains(DragonPattern.OuterBlast),Is.True);
-            Assert.That(boss.Tuning.RainWaves,Is.EqualTo(17));
+            Assert.That(boss.Tuning.RainWaves,Is.EqualTo(8));
             Assert.That(boss.Tuning.RainFallSeconds,Is.EqualTo(1));
             yield return null;
         }
@@ -75,8 +86,8 @@ namespace Nomad.Tests
             yield return Wait(3.4f);
             boss.BeginPattern(DragonPattern.LavaEruption);
             var eruptions=boss.Effects.GetComponentsInChildren<BossLavaEruption>();
-            Assert.That(eruptions.Length,Is.GreaterThanOrEqualTo(4));
-            Assert.That(eruptions.All(e=>Vector3.Distance(e.transform.position,boss.transform.position)>9),Is.True);
+            Assert.That(eruptions.Length,Is.EqualTo(3));
+            Assert.That(eruptions.All(e=>Vector3.Distance(e.transform.position,boss.transform.position)>=8.5f),Is.True);
             yield return Wait(boss.Tuning.LavaEruptionWarning+0.9f);
             Assert.That(boss.Effects.GetComponentsInChildren<BossHazard>().Any(h=>h.Active&&h.Irregular),Is.True);
         }

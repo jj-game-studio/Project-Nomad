@@ -1,3 +1,4 @@
+using Nomad.Combat;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -26,10 +27,15 @@ namespace Nomad.Monsters.Demo
 
         public bool SweepParryable => Pattern == DragonPattern.BodySweep;
 
+        public bool CanParrySweep(Health player) => sweep != null && sweep.Contains(player.transform.position);
+
         private void PrepareBodySweep(float windup)
         {
-            sweep = Area(transform.position, Tuning.BodySweepRadius, 360, windup, 0.12f, 28);
+            sweep = Area(transform.position, Tuning.BodySweepRadius, 70, windup, 0.12f, 28);
             sweep.EmitsFlame = false;
+            sweep.AllowIrregular = false;
+            sweep.IgnoreCover = true;
+            sweep.HighlightActive = true;
             sweep.HitGraceSeconds = SweepParryable ? BossParrySignal.DamageGrace : 0;
             sweep.WarningSeconds = SweepParryable ? Mathf.Max(0.1f, windup - BossParrySignal.BodyLead(windup)) : windup;
             sweep.WarningColor = SweepParryable ? new Color(1, 0.78f, 0.08f, 0.3f) : new Color(1, 0.08f, 0.015f, 0.3f);
