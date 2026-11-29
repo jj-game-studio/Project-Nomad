@@ -17,7 +17,7 @@ namespace Nomad.Monsters.Demo
         public int LaneCount => headings.Length;
 
         public static BossParryRangeWarning Create(Transform parent, BossArena arena, Vector3 center, Vector3 forward,
-            int count, float radius, float range, float fillSeconds, float offset)
+            int count, float radius, float range, float fillSeconds, float offset, float reactionSeconds = BossParrySignal.RadialReactionSeconds)
         {
             var root = new GameObject("Golden fireball parry lanes");
             root.transform.SetParent(parent, false);
@@ -34,7 +34,7 @@ namespace Nomad.Monsters.Demo
                 warning.lengths[index] = Mathf.Max(0, Mathf.Min(range + radius, arena.DistanceToBoundary(center, warning.headings[index]) - radius * 0.5f));
             }
             warning.Build();
-            Destroy(root, fillSeconds + BossParrySignal.RadialReactionSeconds + 0.3f);
+            Destroy(root, fillSeconds + reactionSeconds + 0.3f);
             return warning;
         }
 

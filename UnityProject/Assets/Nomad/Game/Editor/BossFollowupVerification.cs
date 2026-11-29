@@ -19,7 +19,7 @@ namespace Nomad.Game.Editor
         private static readonly DragonPattern[] Patterns={DragonPattern.Circle,DragonPattern.RadialFireballs,DragonPattern.Breath,
             DragonPattern.Rain,DragonPattern.BodySweep,DragonPattern.RedSweep,DragonPattern.OrbitFlames,
             DragonPattern.TrackingFireball,DragonPattern.AimedBreath,DragonPattern.InnerBlast,DragonPattern.OuterBlast,DragonPattern.LavaEruption};
-        private static readonly float[] CaptureAt={1.9f,1.95f,2.25f,3f,1.8f,1.8f,1.4f,1.15f,2.8f,1.4f,1.4f,1.3f};
+        private static readonly float[] CaptureAt={1.9f,1.95f,2.25f,3f,1.25f,1.25f,1.4f,1.15f,2.8f,1.4f,1.4f,1.3f};
         private static DragonBossCombat boss;
         private static BossArena arena;
         private static PlayerEquipmentCombat player;

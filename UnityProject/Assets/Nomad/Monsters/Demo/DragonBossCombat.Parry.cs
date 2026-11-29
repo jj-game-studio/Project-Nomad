@@ -31,13 +31,13 @@ namespace Nomad.Monsters.Demo
 
         private void PrepareBodySweep(float windup)
         {
-            sweep = Area(transform.position, Tuning.BodySweepRadius, 70, windup, 0.12f, 28);
+            sweep = Area(transform.position, Tuning.BodySweepRadius, 100, windup, 0.12f, 28);
             sweep.EmitsFlame = false;
             sweep.AllowIrregular = false;
             sweep.IgnoreCover = true;
             sweep.HighlightActive = true;
             sweep.HitGraceSeconds = SweepParryable ? BossParrySignal.DamageGrace : 0;
-            sweep.WarningSeconds = SweepParryable ? Mathf.Max(0.1f, windup - BossParrySignal.BodyLead(windup)) : windup;
+            sweep.WarningSeconds = SweepParryable ? Mathf.Max(0.1f, windup - BossParrySignal.BodyLead(this, windup)) : windup;
             sweep.WarningColor = SweepParryable ? new Color(1, 0.78f, 0.08f, 0.3f) : new Color(1, 0.08f, 0.015f, 0.3f);
             sweep.OnHit = () => PlayerBossReaction.Play(target, transform.position, 7, 1.35f, 0, 0.3f);
             if (SweepParryable) parrySignal.Arm(Time.time + windup, Tuning.BodySweepRadius + 0.5f);
@@ -48,7 +48,7 @@ namespace Nomad.Monsters.Demo
             float impactAt = Time.time + windup;
             parrySignal.Arm(impactAt, Tuning.RadialRange);
             BossParryRangeWarning.Create(effects, arena, transform.position, direction, Tuning.RadialCount, Tuning.RadialRadius, Tuning.RadialRange,
-                Mathf.Max(0.1f, windup - BossParrySignal.RadialReactionSeconds), volley * 180f / Tuning.RadialCount);
+                Mathf.Max(0.1f, windup - BossParrySignal.RadialLead(this)), volley * 180f / Tuning.RadialCount, BossParrySignal.RadialLead(this));
         }
     }
 }

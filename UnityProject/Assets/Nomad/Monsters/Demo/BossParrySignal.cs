@@ -5,16 +5,19 @@ namespace Nomad.Monsters.Demo
 {
     public sealed class BossParrySignal : MonoBehaviour
     {
+        public const float NormalReactionSeconds = 0.3f;
+        // 광폭 패링은 기존 패턴별 신호 간격을 유지합니다.
         public const float ReactionSeconds = 0.65f;
         public const float RadialReactionSeconds = 0.95f;
         public const float SlamReactionSeconds = 0.35f;
         public const float SlamInputWindow = 0.34f;
         public const float LateInputSeconds = 0.18f, DamageGrace = 0.22f;
-        public static float SlamLead(DragonBossCombat owner) => Mathf.Min(SlamReactionSeconds,owner.LeapDuration*0.55f);
+        public static float SlamLead(DragonBossCombat owner) => owner.Enraged ? Mathf.Min(SlamReactionSeconds, owner.LeapDuration * 0.55f) : Mathf.Min(NormalReactionSeconds, owner.LeapDuration);
         private float armSpan;
-        public static float BodyLead(float windup) => Mathf.Min(ReactionSeconds,Mathf.Max(0.1f,windup-0.12f));
-        private float Lead => boss.Pattern == DragonPattern.RadialFireballs ? RadialReactionSeconds :
-            boss.Pattern == DragonPattern.Circle ? SlamLead(boss) : BodyLead(armSpan);
+        public static float RadialLead(DragonBossCombat owner) => owner.Enraged ? RadialReactionSeconds : NormalReactionSeconds;
+        public static float BodyLead(DragonBossCombat owner, float windup) => Mathf.Min(owner.Enraged ? ReactionSeconds : NormalReactionSeconds, Mathf.Max(0.1f, windup - 0.12f));
+        private float Lead => boss.Pattern == DragonPattern.RadialFireballs ? RadialLead(boss) :
+            boss.Pattern == DragonPattern.Circle ? SlamLead(boss) : BodyLead(boss, armSpan);
         private DragonBossCombat boss;
         private Health target;
         private float impact, range;

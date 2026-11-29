@@ -33,8 +33,8 @@ namespace Nomad.Monsters.Demo
         public float ChargeWindup = 2.8f;
         public float ChargeSpeed = 15;
 
-        public float BodySweepRadius = 6;
-        public float BodySweepWindup = 1.65f;
+        public float BodySweepRadius = 7.5f;
+        public float BodySweepWindup = 1.15f;
 
         public float BackgroundSpacingSeconds = 2.4f;
         public float RockfallInterval = 9;

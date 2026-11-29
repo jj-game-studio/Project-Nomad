@@ -41,7 +41,7 @@ namespace Nomad.Tests
             scene.Player.GetComponent<PlayerMovement>().enabled = false;
             PlaceHero(boss.transform.position + Vector3.forward * 5);
             boss.BeginPattern(DragonPattern.BodySweep);
-            Assert.That(boss.Remaining, Is.GreaterThanOrEqualTo(1.6f));
+            Assert.That(boss.Remaining, Is.GreaterThanOrEqualTo(1.1f));
             var attack = boss.Effects.GetComponentInChildren<BossHazard>();
             Assert.That(attack.Contains(boss.transform.position + Vector3.forward * 5), Is.True);
             Assert.That(attack.Contains(boss.transform.position - Vector3.forward * 5), Is.False);
