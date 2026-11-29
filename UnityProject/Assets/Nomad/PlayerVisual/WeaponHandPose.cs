@@ -65,7 +65,7 @@ namespace Nomad.PlayerVisual
 
             // 대기·걷기에서는 보조 팔의 원래 움직임을 살리고, 시전 중에만 몸 옆으로 내립니다.
             animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, staffCastBlend);
-            animator.SetIKPosition(AvatarIKGoal.LeftHand, origin + facing * new Vector3(-0.22f, 1.08f, 0.16f));
+            animator.SetIKPosition(AvatarIKGoal.LeftHand, origin + facing * new Vector3(-0.22f, 1.08f, 0.02f));
             animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, staffCastBlend * 0.65f);
             animator.SetIKHintPosition(AvatarIKHint.LeftElbow, origin + facing * new Vector3(-0.28f, 1.17f, -0.06f));
         }

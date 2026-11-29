@@ -15,13 +15,14 @@ namespace Nomad.Tests
         {
             var boss = scene.Boss;
             boss.GetComponent<BossArrival>().Skip();
+            scene.GodMode = true;
             boss.Tuning.RockfallInterval = 0.4f;
             boss.AutomaticRockfall = true;
             boss.BeginPattern(DragonPattern.Rain);
             int attacks = boss.AttacksStarted;
             boss.DropRocks();
             Assert.That(boss.PendingRocks, Is.InRange(1, 2));
-            float until = Time.time + 4;
+            float until = Time.time + 7.2f; // 배경 공격 분산 간격을 지키면서 세 차례의 낙하까지 확인합니다.
             while (Time.time < until)
             {
                 Assert.That(scene.Arena.RockCount + boss.PendingRocks, Is.LessThanOrEqualTo(6));
