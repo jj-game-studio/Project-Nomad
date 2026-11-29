@@ -14,6 +14,7 @@ namespace Nomad.Monsters.Demo
         public static void Success(Transform player, Vector3 point)
         {
             Create(point, player.rotation, true);
+            BossGuardChime.Play(point);
             ParrySuccessBanner.Show(player);
             WeaponVfx.Burst(point, new WeaponVfxStyle(Gold, new Color(2.4f, 1.1f, 0.18f), 1.7f), 1.4f);
         }

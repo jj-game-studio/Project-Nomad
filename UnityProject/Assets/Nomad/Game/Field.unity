@@ -707,8 +707,9 @@ MonoBehaviour:
     ChargeInterval: 34
     ChargeWindup: 2.8
     ChargeSpeed: 15
-    BodySweepRadius: 6
-    BodySweepWindup: 1.65
+    BodySweepRadius: 7.5
+    BodySweepWindup: 1.15
+    BackgroundSpacingSeconds: 2.4
     RockfallInterval: 9
     RockfallWarning: 1.1
     RockfallRadius: 2.7

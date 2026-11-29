@@ -35,6 +35,7 @@ namespace Nomad.PlayerVisual
 
         public Transform Socket => socket;
         public bool IsSwinging => swinging;
+        public float DrawAmount => combat.IsCharging ? combat.ChargeProgress : 1;
         public bool HoldingStaff => isActiveAndEnabled && combat.CurrentWeapon?.AttackMode == WeaponAttackMode.Staff && !movement.IsRolling && !health.IsDead;
         public string CurrentAttackState { get; private set; }
         public WeaponAttackMode AnimatedMode => animatedWeapon != null ? animatedWeapon.AttackMode : WeaponAttackMode.None;

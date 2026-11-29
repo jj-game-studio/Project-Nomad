@@ -85,7 +85,6 @@ namespace Nomad.Equipment
             BossJustGuardVfx.Success(transform, point);
             BossParrySlowMotion.Pulse();
             HitCameraImpulse.Pulse(0.13f, 0.12f);
-            CombatImpactAudio.Play(GetComponent<AudioSource>() ?? gameObject.AddComponent<AudioSource>(), true, 0.25f);
         }
 
         private void OnDisable() { until = 0; consumed = true; }

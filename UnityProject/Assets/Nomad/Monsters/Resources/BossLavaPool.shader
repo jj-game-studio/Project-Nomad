@@ -41,7 +41,7 @@ Shader "Nomad/Lava Pool"
                 float pulse=0.85+0.15*sin(_Time.y*2+uv.x*5+uv.y*7);
                 half3 molten=lerp(half3(0.095,0.032,0.018),half3(2.6,0.48,0.008)*pulse,seam);
                 molten+=(edge+bubbles)*half3(2.8,0.85,0.03);
-                return half4(molten, (1 - smoothstep(0.94,1,radius)) * 0.96);
+                return half4(molten, (1 - smoothstep(0.94,1,radius)) * 0.72);
             }
             ENDHLSL
         }

@@ -11,12 +11,14 @@ namespace Nomad.Monsters.Demo
     {
         public bool Active => elapsed >= delay;
         public float Radius { get; private set; }
+        public bool Secondary { get; set; }
+        public const float WarningLift = 0.24f;
         public bool HighlightActive { get; set; }
         public float ActiveOpacity { get; set; } = 0.68f;
         public bool EmitsFlame { get; set; } = true;
         public System.Action OnHit { get; set; }
         public bool IgnoreCover { get; set; }
-        public Color WarningColor { get; set; } = new Color(1, 0.25f, 0.04f, 0.22f);
+        public Color WarningColor { get; set; } = new Color(1, 0.25f, 0.04f, 0.28f);
         public Transform BreathOrigin { get; set; }
         public float BreathTravelSeconds { get; set; } = 0.65f;
         public Vector3 LastBreathOrigin { get; private set; }
@@ -124,7 +126,10 @@ namespace Nomad.Monsters.Demo
             if (!Active)
             {
                 var tint = new MaterialPropertyBlock();
-                tint.SetColor("_BaseColor", WarningColor);
+                Color warningTint = WarningColor;
+                if (Secondary) warningTint.a *= 0.55f;
+                tint.SetColor("_BaseColor", warningTint);
+                boundary.widthMultiplier = Secondary ? 0.06f : 0.11f;
                 fill.GetComponent<Renderer>().SetPropertyBlock(tint);
                 boundary.startColor = boundary.endColor = new Color(WarningColor.r, WarningColor.g, WarningColor.b);
                 if (innerBoundary != null) innerBoundary.startColor = innerBoundary.endColor = boundary.startColor;
@@ -252,7 +257,7 @@ namespace Nomad.Monsters.Demo
                 if (Irregular) point *= EdgeRadius(transform.TransformDirection(point)) / Radius;
                 if (innerBuilt) point = fullFootprint[index].normalized * (InnerRadius + (fullFootprint[index].magnitude - InnerRadius) * progress);
                 Vector3 world = transform.TransformPoint(point);
-                point.y = GroundHeight(world) + 0.22f - transform.position.y;
+                point.y = GroundHeight(world) + WarningLift - transform.position.y;
                 projected[index] = point;
             }
             mesh.vertices = projected;
@@ -263,7 +268,7 @@ namespace Nomad.Monsters.Demo
                 Vector3 point = fullFootprint[angle >= 359 ? boundaryStart + index : index == 0 ? 0 : boundaryStart + index - 1];
                 if (Irregular) point *= EdgeRadius(transform.TransformDirection(point)) / Radius;
                 Vector3 world = transform.TransformPoint(point);
-                point.y = GroundHeight(world) + 0.25f - transform.position.y;
+                point.y = GroundHeight(world) + WarningLift + 0.03f - transform.position.y;
                 boundary.SetPosition(index, point);
             }
             boundaryProjected = true;
