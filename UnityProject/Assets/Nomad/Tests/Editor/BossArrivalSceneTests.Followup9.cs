@@ -84,11 +84,12 @@ namespace Nomad.Tests
             boss.AutomaticPressure = true;
             SetBossClock("nextCloseMeteor", Time.time + 100);
             SetBossClock("nextLava", Time.time - 1);
-            boss.BeginPattern(DragonPattern.AimedBreath);
+            boss.BeginPattern(DragonPattern.Rain);
+            while (boss.Phase != DragonPhase.Active) yield return null;
             yield return null;
             var eruptions = boss.Effects.GetComponentsInChildren<BossLavaEruption>();
             Assert.That(eruptions.Length, Is.EqualTo(3));
-            Assert.That(boss.Pattern, Is.EqualTo(DragonPattern.AimedBreath));
+            Assert.That(boss.Pattern, Is.EqualTo(DragonPattern.Rain));
             foreach (var eruption in eruptions)
                 Assert.That(Vector3.ProjectOnPlane(eruption.transform.position - boss.transform.position, Vector3.up).magnitude, Is.InRange(8.49f, 14.01f));
             yield return Wait(1.7f);

@@ -8,6 +8,7 @@ namespace Nomad.Monsters.Demo
         public void BeginEnrage()
         {
             CancelEffects();
+            ClearBackground();
             pendingVolleyHits.Clear();
             parrySignal.Clear();
             pendingSlamCounter = false;
@@ -23,6 +24,9 @@ namespace Nomad.Monsters.Demo
         {
             if (health.IsDead) return;
             BattlePhase = enrage.TargetPhase;
+            BackgroundNextAt = Time.time + BackgroundSpacing;
+            nextCloseMeteor = Time.time + CloseMeteorInterval;
+            nextLava = Time.time + LavaInterval;
             nextCharge = Mathf.Max(nextCharge, Time.time + 5);
             Recover();
         }

@@ -65,6 +65,8 @@ namespace Nomad.Monsters.Demo
             hitAt = Time.time;
             Vector3 point = ImpactPoint();
             overlay.ShowDamage(amount, point + Vector3.up * 0.4f, armor.BreakCount > 0 ? new Color(1, 0.65f, 0.18f) : new Color(1, 0.9f, 0.6f), health.LastHitCritical);
+            var sparkColor = sparks.main;
+            sparkColor.startColor = armor.BreakCount == 0 ? new Color(0.85f, 0.95f, 1.15f) : new Color(1.8f, 0.55f, 0.1f);
             Emit(sparks, point, amount >= 80 ? 24 : 14, 4);
             HitCameraImpulse.Pulse(amount >= 80 ? 0.12f : 0.075f, 0.1f);
             if (Time.time - lastSound > 0.08f)

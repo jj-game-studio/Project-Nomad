@@ -16,13 +16,14 @@ namespace Nomad.Monsters.Demo
         {
             if (!PlayerInside || arena.IsLocked || Phase == DragonPhase.Waiting || Phase == DragonPhase.Enraging) return;
             TickDistancePressure();
-            if (AutomaticRockfall && Time.time >= nextRockfall) DropRocks();
+            if (AutomaticRockfall && BackgroundHazardsAllowed && Time.time >= BackgroundNextAt && Time.time >= nextRockfall) DropRocks();
         }
 
         public void DropRocks()
         {
             if (health == null || health.IsDead || !Introduced || !PlayerInside || arena.IsLocked || EnrageTransitioning) return;
             nextRockfall = Time.time + Tuning.RockfallInterval;
+            ReserveBackgroundAttack();
             int count = Mathf.Min(Random.Range(1, 3), BossArena.MaximumRockCount - arena.RockCount - PendingRocks);
             for (int index = 0; index < count; index++)
             {
@@ -30,11 +31,13 @@ namespace Nomad.Monsters.Demo
                 {
                     Vector3 requested = transform.position + Quaternion.Euler(0, Random.Range(0, 360), 0) * Vector3.forward * Random.Range(6.5f, 11);
                     if (!arena.FindRockDropPoint(requested, transform.position, out Vector3 point)) continue;
+                    if (!IsSafeBackgroundPoint(point, Tuning.RockfallRadius)) continue;
                     if (fallingRocks.Exists(rock => rock != null && Vector3.Distance(rock.Landing, point) < 6)) continue;
                     BossHazard warning = BossHazard.Create(background, transform, point, Quaternion.identity, target,
                         Tuning.RockfallRadius, 360, Tuning.RockfallWarning + BossFallingRock.FallSeconds, 0.12f, ScaleDamage(22));
                     warning.GroundHeight = arena.GroundHeight;
                     warning.EmitsFlame = false;
+                    warning.Secondary = true;
                     warning.HighlightActive = true;
                     fallingRocks.Add(BossFallingRock.Create(background, arena, target, point, Tuning.RockfallWarning));
                     break;

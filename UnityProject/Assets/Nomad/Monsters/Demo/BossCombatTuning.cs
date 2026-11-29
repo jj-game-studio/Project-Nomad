@@ -36,6 +36,7 @@ namespace Nomad.Monsters.Demo
         public float BodySweepRadius = 6;
         public float BodySweepWindup = 1.65f;
 
+        public float BackgroundSpacingSeconds = 2.4f;
         public float RockfallInterval = 9;
         public float RockfallWarning = 1.1f;
         public float RockfallRadius = 2.7f;
