@@ -29,12 +29,13 @@ namespace Nomad.Monsters
 
         private void Update()
         {
-            if (!Boss) return;
+            if (!Boss && GetComponent<MonsterIdentity>() == null) return;
             float ratio = (float)health.CurrentHealth / health.MaxHealth;
-            if (ratio < lastRatio) holdTrail = 0.5f;
+            if (ratio < lastRatio) holdTrail = Boss ? 0.5f : 0.35f;
+            if (ratio > lastRatio) delayedRatio = ratio;
             lastRatio = ratio;
             holdTrail -= Time.deltaTime;
-            if (holdTrail <= 0f) delayedRatio = Mathf.MoveTowards(delayedRatio, ratio, Time.deltaTime * 0.45f);
+            if (holdTrail <= 0f) delayedRatio = Mathf.MoveTowards(delayedRatio, ratio, Time.deltaTime * (Boss ? 0.45f : 0.8f));
         }
 
         public float GetSegmentFill(int index)
@@ -53,6 +54,12 @@ namespace Nomad.Monsters
             if (Boss)
             {
                 DrawBoss();
+                return;
+            }
+
+            if (GetComponent<MonsterIdentity>() != null)
+            {
+                DrawField(camera);
                 return;
             }
 
@@ -92,6 +99,19 @@ namespace Nomad.Monsters
                 if (fill > 0f)
                     Paint(new Rect(cell.x + 1f, cell.y + 1f, (cell.width - 2f) * fill, cell.height - 2f), color);
             }
+        }
+
+        private void DrawField(Camera camera)
+        {
+            Vector3 screen = camera.WorldToScreenPoint(transform.position + worldOffset);
+            if (screen.z <= 0 || screen.x < 0 || screen.x > Screen.width || screen.y < 0 || screen.y > Screen.height) return;
+            bool elite = GetComponent<MonsterIdentity>().Rank == MonsterRank.Elite;
+            bool selected = FieldHealthBarSkin.IsHovered(this, camera);
+            float scale = Mathf.Clamp(Screen.height / 900f, 0.8f, 1.5f);
+            float width = (elite ? 126 : Compact ? 84 : 108) * scale;
+            float height = (elite ? 14 : 12) * scale;
+            var rect = new Rect(screen.x - width * 0.5f, Screen.height - screen.y - height, width, height);
+            FieldHealthBarSkin.Draw(rect, (float)health.CurrentHealth / health.MaxHealth, delayedRatio, elite, selected);
         }
 
         private void DrawBoss()

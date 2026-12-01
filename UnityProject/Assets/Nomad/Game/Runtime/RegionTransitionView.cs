@@ -9,6 +9,10 @@ namespace Nomad.Game
         private readonly CanvasGroup group;
         private readonly TextMeshProUGUI message;
         private readonly TMP_FontAsset koreanFont;
+        private readonly GameObject details;
+        private readonly RectTransform progressFill;
+        private readonly TextMeshProUGUI progressText, phaseText;
+        public float Progress { get; private set; }
 
         public RegionTransitionView(Transform parent)
         {
@@ -41,15 +45,39 @@ namespace Nomad.Game
             message.color = new Color32(248, 239, 218, 255);
             message.alignment = TextAlignmentOptions.Center;
             message.raycastTarget = false;
+            rect.anchoredPosition = new Vector2(-390, -278);
+            message.alignment = TextAlignmentOptions.Left;
+            message.fontSize = 46;
+
+            var art = FantasyUi.Art(root.transform, "LoadingIllustration", FantasyUi.Illustration("loading-illustration"), Vector2.zero, new Vector2(1920, 1080));
+            var artRect = (RectTransform)art.transform.parent;
+            artRect.anchorMin = Vector2.zero; artRect.anchorMax = Vector2.one;
+            artRect.offsetMin = artRect.offsetMax = Vector2.zero;
+            artRect.SetAsFirstSibling();
+            details = FantasyUi.Rect(root.transform, "LoadingDetails", Vector2.zero, new Vector2(1920, 1080)).gameObject;
+            details.transform.SetSiblingIndex(1);
+            FantasyUi.Frame(details.transform, "LoadingPlate", new Vector2(0, -365), new Vector2(1740, 280),
+                new Color(0.025f, 0.02f, 0.018f, 0.88f), FantasyUi.Gold);
+            var track = FantasyUi.Frame(details.transform, "ProgressTrack", new Vector2(0, -390), new Vector2(1620, 34), FantasyUi.Stone, FantasyUi.Gold);
+            progressFill = FantasyUi.Rect(track.transform, "ProgressFill", new Vector2(-802, 0), new Vector2(0, 20));
+            progressFill.pivot = new Vector2(0, 0.5f);
+            progressFill.gameObject.AddComponent<UnityEngine.UI.Image>().color = FantasyUi.Ember;
+            progressText = FantasyUi.Label(details.transform, "Percentage", "0%", message.font, new Vector2(720, -346), new Vector2(160, 40), 30, FantasyUi.Ivory, TextAlignmentOptions.Right);
+            phaseText = FantasyUi.Label(details.transform, "Phase", "", message.font, new Vector2(-280, -346), new Vector2(1040, 40), 24, FantasyUi.Ivory, TextAlignmentOptions.Left);
+            FantasyUi.Label(details.transform, "Tip", "Tip · 노란빛을 보고 패링하세요", message.font,
+                new Vector2(0, -460), new Vector2(1500, 44), 25, FantasyUi.Ivory);
+            root.SetActive(false);
         }
 
         public void Show()
         {
             group.gameObject.SetActive(true);
+            group.blocksRaycasts = true;
+            SetProgress(0, "이동 준비");
             HideMessage();
         }
 
-        public void ShowDestination(string sceneName)
+        public void ShowDestination(string sceneName, string fieldName = null)
         {
             string text = sceneName switch
             {
@@ -58,7 +86,9 @@ namespace Nomad.Game
                 _ => koreanFont != null ? "지역 이동 중..." : "Loading..."
             };
 
-            ShowMessage(text);
+            message.fontSize = 46;
+            ShowMessage(string.IsNullOrEmpty(fieldName) ? text : fieldName);
+            SetProgress(0.08f, "지역을 불러오는 중");
         }
 
         public void ShowFieldFailure() => ShowMessage(koreanFont != null
@@ -69,11 +99,20 @@ namespace Nomad.Game
         {
             message.text = text;
             message.gameObject.SetActive(true);
+            details.SetActive(true);
         }
 
-        public void HideMessage() => message.gameObject.SetActive(false);
+        public void SetProgress(float value, string phase)
+        {
+            Progress = Mathf.Clamp01(value);
+            progressFill.sizeDelta = new Vector2(1604 * Progress, 20);
+            progressText.text = Mathf.RoundToInt(Progress * 100) + "%";
+            phaseText.text = phase;
+        }
 
-        public void Hide() => group.gameObject.SetActive(false);
+        public void HideMessage() { message.gameObject.SetActive(false); details.SetActive(false); }
+
+        public void Hide() { group.blocksRaycasts = false; group.gameObject.SetActive(false); }
 
         public IEnumerator FadeTo(float target, float duration)
         {
