@@ -4,6 +4,7 @@ using UnityEngine.UI;
 namespace Nomad.Game
 {
     // 크기가 바뀌어도 모서리와 테두리 두께가 유지되는 석재/금속 프레임입니다.
+    [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class FantasyFrameGraphic : MaskableGraphic
     {
         public Color Border = FantasyUi.Gold;
@@ -28,7 +29,7 @@ namespace Nomad.Game
             int first = vh.currentVertCount;
             vh.AddVert(r.center, tint, Vector2.zero);
             foreach (Vector2 point in points) vh.AddVert(point, tint, Vector2.zero);
-            for (int i = 0; i < points.Length; i++) vh.AddTriangle(first, first+1+i, first+1+(i+1)%points.Length);
+            for (int i = 0; i < points.Length; i++) vh.AddTriangle(first, first+1+(i+1)%points.Length, first+1+i);
         }
     }
 }

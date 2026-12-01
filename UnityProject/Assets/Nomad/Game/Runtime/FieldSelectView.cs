@@ -39,7 +39,7 @@ namespace Nomad.Game
             font = WithFallback(LoadFont("ShopFonts/Pretendard-Regular"), fallback);
             headingFont = WithFallback(LoadFont("ShopFonts/Jua-Regular"), fallback);
             var panel = FantasyUi.Frame(root.transform, "Panel", Vector2.zero, new Vector2(1600, 890), FantasyUi.Stone, FantasyUi.Gold);
-            FantasyUi.Label(panel.transform, "Title", "필드 선택", headingFont, new Vector2(-500, 355), new Vector2(900, 72), 48, FantasyUi.Ivory, TextAlignmentOptions.Left);
+            FantasyUi.Label(panel.transform, "Title", "필드 선택", headingFont, new Vector2(-300, 355), new Vector2(900, 72), 48, FantasyUi.Ivory, TextAlignmentOptions.Left);
             var close = FantasyUi.Button(panel.transform, "Close", new Vector2(720, 355), new Vector2(64, 64), FantasyUi.Stone, cancel);
             FantasyUi.Label(close.transform, "Text", "X", headingFont, Vector2.zero, new Vector2(60, 60), 32, FantasyUi.Ivory);
             FantasyUi.Label(panel.transform, "Hint", "카드 또는 숫자 키로 선택 · Enter로 입장 · Esc로 돌아가기", font,

@@ -17,6 +17,7 @@ namespace Nomad.Monsters
         private float holdTrail;
         private float lastRatio = 1f;
         public float DamageTrailRatio => delayedRatio;
+        public bool IsTargeted => isActiveAndEnabled && !health.IsDead && Camera.main != null && FieldHealthBarSkin.IsHovered(this, Camera.main);
         public float HudRightInset { get; set; }
         public float HudTop { get; set; } = 12f;
 
