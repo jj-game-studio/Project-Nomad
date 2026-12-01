@@ -2,7 +2,8 @@
     "name": "Nomad.Monsters.PlayModeTests",
     "references": [
         "Nomad.Monsters",
-        "Nomad.Combat"
+        "Nomad.Combat",
+        "Unity.InputSystem"
     ],
     "optionalUnityReferences": [
         "TestAssemblies"

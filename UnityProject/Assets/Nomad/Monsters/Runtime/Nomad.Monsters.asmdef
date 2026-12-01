@@ -1,4 +1,4 @@
 {
     "name": "Nomad.Monsters",
-    "references": ["Nomad.Combat"]
+    "references": ["Nomad.Combat", "Unity.InputSystem"]
 }

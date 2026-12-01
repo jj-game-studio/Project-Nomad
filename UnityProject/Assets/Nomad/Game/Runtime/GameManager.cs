@@ -191,7 +191,7 @@ namespace Nomad.Game
             if (fieldSelectView == null || !fieldSelectView.IsOpen)
                 return;
 
-            // 숫자 키로 고르고 Esc로 취소합니다.
+            // 숫자 키로 카드를 선택하고 Enter로 출발합니다.
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null)
                 return;
@@ -203,11 +203,16 @@ namespace Nomad.Game
             }
 
             Key[] keys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
+            if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
+            {
+                fieldSelectView.ConfirmSelection();
+                return;
+            }
             for (int i = 0; i < fieldChoices.Count && i < keys.Length; i++)
             {
                 if (keyboard[keys[i]].wasPressedThisFrame)
                 {
-                    ChooseField(fieldChoices[i]);
+                    fieldSelectView.Select(i);
                     return;
                 }
             }
@@ -268,7 +273,7 @@ namespace Nomad.Game
             transitionView ??= new RegionTransitionView(transform);
             transitionView.Show();
             yield return transitionView.FadeTo(1f, FadeOutSeconds);
-            transitionView.ShowDestination(sceneName);
+            transitionView.ShowDestination(sceneName, sceneName == "Field" ? SelectedField?.Name : null);
             float loadingStarted = Time.realtimeSinceStartup;
             yield return null;
 
@@ -276,7 +281,10 @@ namespace Nomad.Game
 
             // 필드는 씬 로드 후 지형·경로 생성까지 마쳐야 플레이어를 배치할 수 있습니다.
             while (Player != null && !Player.activeInHierarchy && !regionEntryFailed)
+            {
+                transitionView.SetProgress(0.85f, "지형과 이동 경로를 준비하는 중");
                 yield return null;
+            }
 
             if (regionEntryFailed)
             {
@@ -289,6 +297,8 @@ namespace Nomad.Game
             if (remaining > 0f)
                 yield return new WaitForSecondsRealtime(remaining);
 
+            transitionView.SetProgress(1, "준비 완료");
+            yield return null;
             transitionView.HideMessage();
             yield return transitionView.FadeTo(0f, FadeInSeconds);
             transitionView.Hide();
@@ -311,7 +321,11 @@ namespace Nomad.Game
             if (Player != null)
                 Player.SetActive(false);
 
-            yield return load;
+            while (!load.isDone)
+            {
+                transitionView?.SetProgress(0.1f + load.progress * 0.75f, "지역을 불러오는 중");
+                yield return null;
+            }
 
             // 같은 이름의 지역을 다시 불러와도 구분되도록 가장 마지막에 로드된 씬을 사용합니다.
             Scene next = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
